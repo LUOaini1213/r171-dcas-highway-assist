@@ -258,7 +258,7 @@ def main():
         rows = [(r["t_pred_s"], f"{r['G_grid_safe']}/{r['grid_n']}", r["G_grid_pass_comfort"], r["G_grid_collision"],
                  f"{r['O_official_safe']}/4", f"{r['FB_false_brake']}/{r['FB_n']}（{float(r['FB_share']):.1%}）", r["probe_selected"],
                  r["status"]) for r in tr]
-        L += ["### 表 12  参数权衡：切入预测时域 t_pred_s（选择规则在运行前写入 scripts/tradeoff.py）", "",
+        L += ["### 表 12  参数权衡：切入预测时域 t_pred_s（选择规则写在 scripts/tradeoff.py 文件头）", "",
               "约束 C1：误制动率 ≤10 %；C2：R171 Type 1/2 与 Euro NCAP VA 两个切入点全部安全；目标：切入网格安全点最多；平局取误制动少、t_pred 小。", ""]
         L += table(["t_pred s", "网格安全", "其中舒适通过", "网格碰撞", "官方切入安全", "误制动（48 例 × 3 种子）", "探测车被选为目标的运行", "结果"], rows) + [""]
     # ------------------------------------------------------------------ T13 latprobe detail
