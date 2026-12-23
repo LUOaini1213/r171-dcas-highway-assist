@@ -3,7 +3,7 @@
 **In English.** A self-written L2 highway assist (ACC, lane centring, mode manager, driver-engagement monitoring), run closed-loop in esmini and tested against 55 clause-tagged requirements from UN R171 (DCAS) and Euro NCAP 2026 over 775 OpenSCENARIO cases.
 - **Cut-in failure boundary:** 258/347 cut-in grid points safe at baseline; the boundary TTC\* rises with lateral and relative speed (−0.06 s at 50 km/h, 1 m/s; +1.44 s at 60 km/h, 2 m/s).
 - **Root causes:** the controller ignored lead deceleration (fixed: lead-braking grid 12 → 26 of 34 safe); an occluded stationary car after cut-out needs AEB-level braking, not DCAS tuning; curve-speed planning used the controller limit (fixed).
-- **Pre-set trade-off** on the cut-in prediction horizon: 0 s keeps false braking within 10 %; non-threatening approaches 19/48 → 0/48 false brakes, at a cost of cut-in grid safe points 258 → 242; requirement checks pass/fail 126/4 → 128/2.
+- **Trade-off** on the cut-in prediction horizon: 0 s keeps false braking within 10 %; non-threatening approaches 19/48 → 0/48 false brakes, at a cost of cut-in grid safe points 258 → 242; requirement checks pass/fail 126/4 → 128/2.
 - **Limits:** toy vehicle and sensor models, DCAS alone without AEB, scripted driver. Model-only results with no claim of R171 or Euro NCAP compliance; AI-assisted personal project. Tables and text below are in Chinese; `results/tables.md` holds every number.
 
 > 文中的 P5 / P7 指作者的其他公开仓库：P5 = [r152-aeb-scenario-tests](https://github.com/LUOaini1213/r152-aeb-scenario-tests)，P7 = [dms-distraction-warning-tests](https://github.com/LUOaini1213/dms-distraction-warning-tests)。
@@ -30,7 +30,7 @@
 | 驾驶员投入时间线（13 例） | EOR 3.28 s、升级 +2.0 s、DCA +4.0 s、升级后 +8.0 s 启动风险减缓（R171 最迟 5 / 3 / 5 / 10 s） | 同左 |
 | 需求检查（142 条） | 126 通过、4 不通过、12 信息 | 128 通过、2 不通过、12 信息 |
 
-以上为 esmini 后端结果。用纯 Python 后端（`--backend python`）重跑时，8 个主套件的逐用例判定全部相同，但基线需求检查是 127 通过、3 不通过（见“复现”）。表中每个数字由 `scripts/check_results.py` 从 `results/` 重新计算并核对。
+以上为 esmini 后端结果。用纯 Python 后端（`--backend python`）重跑时，8 个主套件的逐用例判定全部相同，但基线需求检查是 127 通过、3 不通过（见“复现”）。表中每个结果数字（法规限值除外）由 `scripts/check_results.py` 从 `results/` 重新计算并核对。
 
 ![图 1 切入失效边界](results/figures/fig1_cutin_map.png)
 
@@ -134,4 +134,4 @@ report.md         完整报告
 - ISO 15622 / ISO 22179 中的 ACC 舒适限值（没有查阅原文，项目里的加减速度限值都是设计假设）。
 - 全部 28 项设计假设（DA-01…DA-28；参数类见 `results/parameters.csv`，DA-26 / DA-27 见 `dcas/boundary.py`、`dcas/driver.py`）。
 
-完整清单见 report.md 第 12 节。
+完整清单见 report.md 第 13 节。

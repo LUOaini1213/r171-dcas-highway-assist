@@ -2,9 +2,9 @@
 
 Static check (default, no simulation, about 1 s):
     python -X utf8 -I scripts/check_results.py
-  Recomputes every number shown in the README results table, the main findings and the English summary from
-  results/*.csv, results/summary*.json, requirements.csv, traceability.csv and scenarios/, checks that the
-  summary files agree with the CSVs, and that README.md contains each number in the expected wording.
+  Recomputes the result numbers in the README results table, the headline numbers of the main findings and the
+  English summary (not the regulatory limits or the per-run root-cause timings) from results/*.csv,
+  results/summary*.json, requirements.csv, traceability.csv and scenarios/, checks that the summary files agree with the CSVs, and that README.md contains each number in the expected wording.
 
 Fresh-run comparison (after re-running the suites with the pure-Python backend):
     cp -r results <committed>                     # copy of the committed results, taken first
@@ -104,10 +104,12 @@ def static_check():
     ln_ = len(b["latprobe"])
     need.append(("latprobe", f"非威胁横向接近（{ln_} 例，种子 0）误制动 | {fb_b} 次 | {fb_p} 次 |"))
 
-    # curves
+    # curves (the README gives the proposed column as "同左", so it must round to the same values)
     cv = b["curve"]
-    ay = max(float(r["peak_ay"]) for r in cv)
-    jy = max(float(r["peak_jy_500ms"]) for r in cv)
+    ay, jy = (max(float(r[k]) for r in cv) for k in ("peak_ay", "peak_jy_500ms"))
+    for k, v in (("peak_ay", ay), ("peak_jy_500ms", jy)):
+        expect(f"curve {k} proposed = baseline", f"{max(float(r[k]) for r in p['curve']):.2f}", f"{v:.2f}")
+    expect("curve runs proposed = baseline", len(p["curve"]), len(cv))
     need.append(("curve peaks", f"弯道 {len(cv)} 次：系统横向加速度峰值 / 0.5 s 横向冲击度峰值 | {ay:.2f} m/s² / {jy:.2f} m/s³"))
     dep_b = sum(r["lane_departure"] == "True" and r["case_id"].endswith("-csa") for r in cv)
     dep_p = sum(r["lane_departure"] == "True" and r["case_id"].endswith("-csa") for r in p["curve"])
@@ -123,6 +125,12 @@ def static_check():
     need.append(("engagement timeline",
                  f"驾驶员投入时间线（{len(b['engagement'])} 例） | EOR {eor} s、升级 +{float(esc):.1f} s、"
                  f"DCA +{float(dca):.1f} s、升级后 +{float(rmf):.1f} s 启动风险减缓"))
+
+    egp = {(r["req_id"], r["case_id"]): r["measured"] for r in load("checks_proposed")}
+    for rid in ("R171-ENG-03", "R171-ENG-08", "R171-ENG-09", "R171-ENG-10"):    # proposed column: "同左"
+        k = (rid, "EG-06-unresponsive")
+        expect(f"engagement timeline {rid} proposed = baseline", egp[k], eg[k])
+    expect("engagement runs proposed = baseline", len(p["engagement"]), len(b["engagement"]))
 
     # requirement checks
     need += [("checks baseline", f"需求检查（{cb['total']} 条） | {cb['pass']} 通过、{cb['fail']} 不通过、{cb['info']} 信息 |"),
@@ -193,7 +201,9 @@ def static_check():
     need.append(("unit tests", f"pytest {n_tests} 项"))
 
     # English summary at the top of the README uses the same numbers
-    need += [("EN cases", f"{n_cases} OpenSCENARIO cases"), ("EN reqs", f"{len(reqs)} clause-tagged requirements"),
+    en = lambda k: f"{bd[k]:+.2f} s at {k[0]:g} km/h, {k[1]:g} m/s".replace("-", "−")  # noqa: E731
+    need += [("EN boundary", f"({en((50.0, 1.0))}; {en((60.0, 2.0))})"),
+             ("EN cases", f"{n_cases} OpenSCENARIO cases"), ("EN reqs", f"{len(reqs)} clause-tagged requirements"),
              ("EN grid", f"{gs}/{gn} cut-in grid points safe at baseline"),
              ("EN tradeoff", f"{gs} → {ps}"), ("EN latprobe", f"{fb_b}/{ln_} → {fb_p}/{ln_}"),
              ("EN leadbrake", f"{ls_b} → {ls_p} of {ln}"),
